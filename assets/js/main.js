@@ -17,17 +17,14 @@ if (hero) {
   const pics = $$('.dframe img', hero);
   const tabs = $$('.hero__tabs button', hero);
   const pause = $('#heroPause');
-  const root = document.documentElement;
   let i = 0, timer = 0, playing = !calm;
-  const field = (name) => {
-    const colour = getComputedStyle(root).getPropertyValue('--' + name);
-    document.body.style.setProperty('--field', colour);
-  };
   const go = (n) => {
     i = (n + pics.length) % pics.length;
-    pics.forEach((p, k) => { p.classList.toggle('on', k === i); p.toggleAttribute('aria-hidden', k !== i); if (k !== i) p.setAttribute('aria-hidden', 'true'); });
+    pics.forEach((p, k) => {
+      p.classList.toggle('on', k === i);
+      if (k === i) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true');
+    });
     tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-pressed', k === i); });
-    field(pics[i].dataset.field);
   };
   const run = () => {
     clearTimeout(timer);
@@ -41,6 +38,49 @@ if (hero) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else run(); });
   addEventListener('load', () => pics.forEach((p) => { p.loading = 'eager'; }));
   run();
+}
+
+const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ---------- Home: drafting lines that follow the cursor ---------- */
+if (hero && mouse && !calm) {
+  const x = $('.cross--x', hero), y = $('.cross--y', hero);
+  hero.addEventListener('pointermove', (e) => {
+    const box = hero.getBoundingClientRect();
+    x.style.transform = `translateY(${e.clientY - box.top}px)`;
+    y.style.transform = `translateX(${e.clientX - box.left}px)`;
+    hero.classList.add('live');
+  });
+  hero.addEventListener('pointerleave', () => hero.classList.remove('live'));
+}
+
+/* ---------- Home: picture preview beside the cursor on service rows ---------- */
+const rows = $$('[data-pic]');
+if (rows.length && mouse) {
+  const peek = new Image();
+  peek.className = 'peek';
+  peek.alt = '';
+  document.body.append(peek);
+  rows.forEach((row) => {
+    row.addEventListener('pointerenter', () => { peek.src = row.dataset.pic; peek.classList.add('on'); });
+    row.addEventListener('pointerleave', () => peek.classList.remove('on'));
+    row.addEventListener('pointermove', (e) => {
+      const left = Math.min(e.clientX + 28, innerWidth - 320), top = Math.min(Math.max(e.clientY - 112, 90), innerHeight - 240);
+      peek.style.transform = `translate(${left}px, ${top}px)`;
+    });
+  });
+}
+
+/* ---------- Rise into place on scroll ---------- */
+if (!calm) {
+  const watch = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); watch.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.tile, .band h2, .halves h2, .steps li, .rated__n, .rated li, .cta, .svc__pic, .story > *, .prin dl div, .concepts figure, .shop').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('wait');
+    watch.observe(el);
+  });
 }
 
 /* ---------- Services: highlight the current section ---------- */

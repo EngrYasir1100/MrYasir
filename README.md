@@ -20,7 +20,9 @@ still work. Links and asset paths start with `/` (e.g. `/assets/css/styles.css`)
 Styles are in `assets/css/styles.css` and scripts in `assets/js/main.js`. Pages link them with a version
 (`styles.css?v=…`, `main.js?v=…`); change that number on all pages after editing either file, so visitors'
 browsers load the new version instead of a cached copy.
-Colours are at the top of the stylesheet (`--ink`, `--lilac`, `--lime`, …). The D-shaped picture frame comes from the logo
+The palette is white, near-black (`--ink`) and one accent, the brand orange (`--orange`, with `--orange-d` for text and
+buttons). They are set at the top of the stylesheet. The font is Geist. The logo and the DEVEIGN AGENCY wordmark keep
+their original colours, so they always sit on the dark header or footer. The D-shaped picture frame comes from the logo
 (`.dframe`, clip path `#dframe` in each page).
 
 ## Preview locally
